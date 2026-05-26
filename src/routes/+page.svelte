@@ -1,10 +1,19 @@
 <script lang="ts">
     import { enhance } from '$app/forms';
+    import { beforeNavigate } from '$app/navigation';
     import type { ActionData } from './$types';
     import { Smartphone, Lightbulb, Search, AlertTriangle, CheckCircle, XCircle, ImageOff, Loader2 } from '@lucide/svelte';
 
     let { form }: { form: ActionData } = $props();
     let loading = $state(false);
+
+    beforeNavigate(({ cancel }) => {
+        if (form?.success) {
+            if (!confirm('Hasil analisa akan hilang jika Anda berpindah halaman. Yakin ingin meninggalkan halaman ini?')) {
+                cancel();
+            }
+        }
+    });
 </script>
 
 <svelte:head>
@@ -24,7 +33,7 @@
             </div>
             <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.1]">
                 Analyze your <br/>
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-purple-500 to-emerald-500 dark:from-indigo-400 dark:via-purple-400 dark:to-emerald-400 animate-gradient pb-2 inline-block">Digital Footprint</span>
+                <span class="text-indigo-600 dark:text-indigo-400">Digital Footprint</span>
             </h1>
             <p class="text-lg md:text-xl text-slate-600 dark:text-slate-400 leading-relaxed font-light">
                 Masukkan URL untuk memvalidasi meta tag, mengecek performa Open Graph, dan mendapatkan rekomendasi cerdas secara instan.

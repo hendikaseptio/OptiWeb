@@ -1,10 +1,19 @@
 <script lang="ts">
     import { enhance } from '$app/forms';
+    import { beforeNavigate } from '$app/navigation';
     import type { ActionData } from './$types';
     import { BarChart3, Clock, LayoutGrid, FileCode2, Image as ImageIcon, CheckCircle, XCircle, AlertTriangle, Loader2, Weight, HardDrive, FileWarning, Accessibility, EyeOff } from '@lucide/svelte';
 
     let { form }: { form: ActionData } = $props();
     let loading = $state(false);
+
+    beforeNavigate(({ cancel }) => {
+        if (form?.success) {
+            if (!confirm('Hasil analisa akan hilang jika Anda berpindah halaman. Yakin ingin meninggalkan halaman ini?')) {
+                cancel();
+            }
+        }
+    });
 
     function formatMs(ms: number) {
         if (ms < 0) return '0ms';
@@ -37,7 +46,7 @@
                 <span class="text-xs font-bold tracking-wide text-slate-600 dark:text-slate-300 uppercase">Real-time Metrics</span>
             </div>
             <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.1]">
-                Website <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500 dark:from-emerald-400 dark:via-teal-400 dark:to-indigo-400 animate-gradient pb-2 inline-block">Performance</span>
+                Website <span class="text-emerald-600 dark:text-emerald-400">Performance</span>
             </h1>
             <p class="text-lg md:text-xl text-slate-600 dark:text-slate-400 leading-relaxed font-light">
                 Evaluasi komprehensif atas waktu muat, ukuran aset (gambar/skrip), dan kompleksitas DOM halaman Anda secara instan.
