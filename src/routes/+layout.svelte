@@ -50,6 +50,8 @@
         href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet"
     />
+    <meta property="og:image" content="{page.url.origin}/og-image.png" />
+    <meta name="twitter:image" content="{page.url.origin}/og-image.png" />
 </svelte:head>
 
 <!-- Global Navbar -->
@@ -124,6 +126,7 @@
     <!-- Theme Toggle Button -->
     <button
         onclick={toggleTheme}
+        aria-label="Toggle Dark Mode"
         class="p-3 bg-white/90 dark:bg-[#18181b]/90 backdrop-blur-xl border border-slate-200 dark:border-white/10 rounded-full shadow-xl text-slate-600 dark:text-slate-300 hover:scale-105 active:scale-95 transition-all duration-300"
     >
         {#if isDark}

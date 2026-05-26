@@ -88,6 +88,7 @@
                     <input 
                         type="url" 
                         name="url" 
+                        aria-label="Masukkan URL Website"
                         placeholder="http://localhost:5173 atau https://example.com" 
                         required 
                         value={form?.url ?? ''}
