@@ -29,6 +29,14 @@
 
 <svelte:head>
     <title>OptiWeb - Premium Open Graph Checker</title>
+    <meta name="description" content="Analisis SEO, ekstrak Meta Tags, struktur Heading, dan evaluasi tag Open Graph secara instan untuk optimasi website Anda." />
+    <meta property="og:title" content="OptiWeb - Premium Open Graph Checker" />
+    <meta property="og:description" content="Analisis SEO, ekstrak Meta Tags, struktur Heading, dan evaluasi tag Open Graph secara instan untuk optimasi website Anda." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="OptiWeb - Premium Open Graph Checker" />
+    <meta name="twitter:description" content="Analisis SEO, ekstrak Meta Tags, struktur Heading, dan evaluasi tag Open Graph secara instan untuk optimasi website Anda." />
+    <link rel="canonical" href="https://optiweb.app/" />
 </svelte:head>
 
 <div class="min-h-screen bg-slate-50 dark:bg-[#09090b] text-slate-900 dark:text-slate-200 font-['Outfit'] relative overflow-hidden selection:bg-indigo-500/30 transition-colors duration-500">

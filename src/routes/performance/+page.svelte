@@ -43,6 +43,14 @@
 
 <svelte:head>
     <title>OptiWeb - Performance Insight</title>
+    <meta name="description" content="Ukur performa website, waktu render, ukuran aset, dan evaluasi Mobile-First Indexing dengan simulasi Headless Browser." />
+    <meta property="og:title" content="OptiWeb - Performance Insight" />
+    <meta property="og:description" content="Ukur performa website, waktu render, ukuran aset, dan evaluasi Mobile-First Indexing dengan simulasi Headless Browser." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="OptiWeb - Performance Insight" />
+    <meta name="twitter:description" content="Ukur performa website, waktu render, ukuran aset, dan evaluasi Mobile-First Indexing dengan simulasi Headless Browser." />
+    <link rel="canonical" href="https://optiweb.app/performance" />
 </svelte:head>
 
 <div class="min-h-screen bg-slate-50 dark:bg-[#09090b] text-slate-900 dark:text-slate-200 font-['Outfit'] relative overflow-hidden selection:bg-emerald-500/30 transition-colors duration-500">

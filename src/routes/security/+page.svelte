@@ -29,6 +29,14 @@
 
 <svelte:head>
     <title>OptiWeb - Security Scanner</title>
+    <meta name="description" content="Pindai kerentanan dasar website, HTTP Security Headers, dan perlindungan CSRF untuk keamanan web yang lebih kuat." />
+    <meta property="og:title" content="OptiWeb - Security Scanner" />
+    <meta property="og:description" content="Pindai kerentanan dasar website, HTTP Security Headers, dan perlindungan CSRF untuk keamanan web yang lebih kuat." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="OptiWeb - Security Scanner" />
+    <meta name="twitter:description" content="Pindai kerentanan dasar website, HTTP Security Headers, dan perlindungan CSRF untuk keamanan web yang lebih kuat." />
+    <link rel="canonical" href="https://optiweb.app/security" />
 </svelte:head>
 
 <div class="min-h-screen bg-slate-50 dark:bg-[#09090b] text-slate-900 dark:text-slate-200 font-['Outfit'] relative overflow-hidden selection:bg-red-500/30 transition-colors duration-500">

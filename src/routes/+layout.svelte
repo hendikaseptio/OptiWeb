@@ -141,7 +141,7 @@
 
     <!-- Footer -->
     <footer
-        class="py-8 border-t border-slate-200 dark:border-white/10 bg-white/50 dark:bg-[#09090b]/50 backdrop-blur-md relative z-10 transition-colors duration-500"
+        class="py-8 border-t border-slate-200 dark:border-white/5 bg-white/90 dark:bg-[#18181b]/90 backdrop-blur-xl relative z-10 transition-colors duration-500"
     >
         <div
             class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4"

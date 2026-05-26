@@ -29,6 +29,14 @@
 
 <svelte:head>
     <title>OptiWeb - Broken Link Checker</title>
+    <meta name="description" content="Pindai tautan mati secara konkuren (Error 404) di halaman Anda untuk menjaga peringkat SEO dan pengalaman pengguna." />
+    <meta property="og:title" content="OptiWeb - Broken Link Checker" />
+    <meta property="og:description" content="Pindai tautan mati secara konkuren (Error 404) di halaman Anda untuk menjaga peringkat SEO dan pengalaman pengguna." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="OptiWeb - Broken Link Checker" />
+    <meta name="twitter:description" content="Pindai tautan mati secara konkuren (Error 404) di halaman Anda untuk menjaga peringkat SEO dan pengalaman pengguna." />
+    <link rel="canonical" href="https://optiweb.app/broken-link" />
 </svelte:head>
 
 <div class="min-h-screen bg-slate-50 dark:bg-[#09090b] text-slate-900 dark:text-slate-200 font-['Outfit'] relative overflow-hidden selection:bg-pink-500/30 transition-colors duration-500">

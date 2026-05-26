@@ -29,6 +29,14 @@
 
 <svelte:head>
     <title>OptiWeb - Schema Markup Extractor</title>
+    <meta name="description" content="Validasi dan ekstrak JSON-LD Structured Data pada website Anda untuk siap tampil sebagai Rich Snippets di Google." />
+    <meta property="og:title" content="OptiWeb - Schema Markup Extractor" />
+    <meta property="og:description" content="Validasi dan ekstrak JSON-LD Structured Data pada website Anda untuk siap tampil sebagai Rich Snippets di Google." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="OptiWeb - Schema Markup Extractor" />
+    <meta name="twitter:description" content="Validasi dan ekstrak JSON-LD Structured Data pada website Anda untuk siap tampil sebagai Rich Snippets di Google." />
+    <link rel="canonical" href="https://optiweb.app/schema" />
 </svelte:head>
 
 <div class="min-h-screen bg-slate-50 dark:bg-[#09090b] text-slate-900 dark:text-slate-200 font-['Outfit'] relative overflow-hidden selection:bg-cyan-500/30 transition-colors duration-500">

@@ -38,6 +38,14 @@
 
 <svelte:head>
     <title>OptiWeb - Sitemap & Crawler Tool</title>
+    <meta name="description" content="Otomatis merayapi tautan internal website Anda untuk membuat sitemap XML yang siap didaftarkan ke Google Search Console." />
+    <meta property="og:title" content="OptiWeb - Sitemap & Crawler Tool" />
+    <meta property="og:description" content="Otomatis merayapi tautan internal website Anda untuk membuat sitemap XML yang siap didaftarkan ke Google Search Console." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="OptiWeb - Sitemap & Crawler Tool" />
+    <meta name="twitter:description" content="Otomatis merayapi tautan internal website Anda untuk membuat sitemap XML yang siap didaftarkan ke Google Search Console." />
+    <link rel="canonical" href="https://optiweb.app/sitemap" />
 </svelte:head>
 
 <div class="min-h-screen bg-slate-50 dark:bg-[#09090b] text-slate-900 dark:text-slate-200 font-['Outfit'] relative overflow-hidden selection:bg-amber-500/30 transition-colors duration-500">
