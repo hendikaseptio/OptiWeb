@@ -1,0 +1,62 @@
+<script lang="ts">
+	import './layout.css';
+	import favicon from '$lib/assets/favicon.svg';
+    import { BarChart3, Search, Sun, Moon } from '@lucide/svelte';
+    import { page } from '$app/state';
+    import { onMount } from 'svelte';
+
+	let { children } = $props();
+    let isDark = $state(true);
+
+    onMount(() => {
+        // Cek localStorage atau system preference
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            isDark = true;
+            document.documentElement.classList.add('dark');
+        } else {
+            isDark = false;
+            document.documentElement.classList.remove('dark');
+        }
+    });
+
+    function toggleTheme() {
+        isDark = !isDark;
+        if (isDark) {
+            document.documentElement.classList.add('dark');
+            localStorage.theme = 'dark';
+        } else {
+            document.documentElement.classList.remove('dark');
+            localStorage.theme = 'light';
+        }
+    }
+</script>
+
+<svelte:head>
+    <link rel="icon" href={favicon} />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</svelte:head>
+
+<!-- Global Navbar -->
+<div class="fixed top-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-4">
+    <nav class="flex items-center gap-1.5 p-1.5 bg-white/90 dark:bg-[#18181b]/90 backdrop-blur-xl border border-slate-200 dark:border-white/10 rounded-full shadow-xl dark:shadow-2xl transition-colors duration-500">
+        <a href="/" class="flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 {page.url.pathname === '/' ? 'bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 shadow-sm border border-indigo-100 dark:border-indigo-500/20' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5'}">
+            <Search size={16} />
+            <span class="hidden sm:inline">SEO & Open Graph</span>
+        </a>
+        <a href="/performance" class="flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 {page.url.pathname === '/performance' ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 shadow-sm border border-emerald-100 dark:border-emerald-500/20' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5'}">
+            <BarChart3 size={16} />
+            <span class="hidden sm:inline">Performance Insight</span>
+        </a>
+    </nav>
+    
+    <!-- Theme Toggle Button -->
+    <button onclick={toggleTheme} class="p-3 bg-white/90 dark:bg-[#18181b]/90 backdrop-blur-xl border border-slate-200 dark:border-white/10 rounded-full shadow-xl text-slate-600 dark:text-slate-300 hover:scale-105 active:scale-95 transition-all duration-300">
+        {#if isDark}
+            <Sun size={20} class="text-amber-400" />
+        {:else}
+            <Moon size={20} class="text-indigo-500" />
+        {/if}
+    </button>
+</div>
+
+{@render children()}
