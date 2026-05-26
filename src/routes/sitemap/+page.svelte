@@ -1,6 +1,6 @@
 <script lang="ts">
     import { enhance } from '$app/forms';
-    import { beforeNavigate } from '$app/navigation';
+    import { beforeNavigate, goto } from '$app/navigation';
     import type { ActionData } from './$types';
     import { Map, Loader2, AlertTriangle, CheckCircle, XCircle, FileCode2, Copy, ShieldAlert, Check, Search, Bot } from '@lucide/svelte';
 
@@ -8,13 +8,24 @@
     let loading = $state(false);
     let copySuccess = $state(false);
 
-    beforeNavigate(({ cancel }) => {
-        if (form?.success) {
-            if (!confirm('Hasil analisa akan hilang jika Anda berpindah halaman. Yakin ingin meninggalkan halaman ini?')) {
-                cancel();
-            }
+    let showNavWarning = $state(false);
+    let pendingNav = $state<{ url: URL | null, bypass: boolean }>({ url: null, bypass: false });
+
+    beforeNavigate(({ to, cancel }) => {
+        if (form?.success && !pendingNav.bypass && to?.url) {
+            cancel();
+            pendingNav.url = to.url;
+            showNavWarning = true;
         }
     });
+
+    function confirmLeave() {
+        showNavWarning = false;
+        pendingNav.bypass = true;
+        if (pendingNav.url) {
+            goto(pendingNav.url.href);
+        }
+    }
 
     function copyToClipboard() {
         if (form?.generatedSitemapXml) {
@@ -219,6 +230,28 @@
         {/if}
     </div>
 </div>
+
+{#if showNavWarning}
+    <div class="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 transition-opacity duration-300">
+        <div class="bg-white dark:bg-[#18181b] border border-slate-200 dark:border-white/10 rounded-3xl p-8 max-w-md w-full shadow-2xl relative transform transition-all scale-100 opacity-100">
+            <div class="w-14 h-14 bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 rounded-full flex items-center justify-center mx-auto mb-5 shadow-inner">
+                <AlertTriangle size={28} />
+            </div>
+            <h3 class="text-2xl font-black text-center text-slate-900 dark:text-white mb-3">Tinggalkan Halaman?</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-center text-[15px] font-medium dark:font-light leading-relaxed mb-8">
+                Data sitemap yang dihasilkan akan hilang jika Anda berpindah halaman. Apakah Anda sudah menyimpan/menyalinnya?
+            </p>
+            <div class="flex flex-col-reverse sm:flex-row gap-3">
+                <button onclick={() => showNavWarning = false} class="flex-1 py-3 px-4 rounded-xl font-bold text-slate-700 dark:text-slate-300 bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 transition-colors">
+                    Batal
+                </button>
+                <button onclick={confirmLeave} class="flex-1 py-3 px-4 rounded-xl font-bold text-white bg-amber-500 hover:bg-amber-600 dark:bg-amber-600 dark:hover:bg-amber-700 shadow-lg shadow-amber-500/30 transition-all active:scale-95">
+                    Ya, Tinggalkan
+                </button>
+            </div>
+        </div>
+    </div>
+{/if}
 
 <style>
     .animate-gradient {
