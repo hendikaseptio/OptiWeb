@@ -27,6 +27,9 @@ export const actions = {
             });
             const page = await browser.newPage();
             
+            // Set Viewport ke Mobile (iPhone 12/13 Pro) untuk simulasi Mobile-First Indexing
+            await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+            
             // Set User Agent
             await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Svelteseo/1.0');
 
@@ -124,6 +127,16 @@ export const actions = {
                     return clone.outerHTML;
                 };
 
+                // Metrik Mobile Responsiveness
+                const viewportMeta = document.querySelector('meta[name="viewport"]');
+                const hasViewportMeta = !!viewportMeta;
+                const viewportContent = viewportMeta?.getAttribute('content') || '';
+                
+                // Cek horizontal scroll pada viewport 390px
+                const scrollWidth = document.documentElement.scrollWidth;
+                const clientWidth = document.documentElement.clientWidth;
+                const hasHorizontalScroll = scrollWidth > clientWidth;
+
                 return {
                     lang: lang || null,
                     totalImages: images.length,
@@ -136,7 +149,15 @@ export const actions = {
                     
                     totalInputs: inputs.length,
                     inputsWithoutLabel: badInputs.length,
-                    inputsWithoutLabelDetails: badInputs.slice(0, 5).map(cleanHTML)
+                    inputsWithoutLabelDetails: badInputs.slice(0, 5).map(cleanHTML),
+
+                    mobile: {
+                        hasViewportMeta,
+                        viewportContent,
+                        hasHorizontalScroll,
+                        scrollWidth,
+                        clientWidth
+                    }
                 };
             });
 
@@ -200,6 +221,33 @@ export const actions = {
             // Jika A11y Sempurna
             if (a11yMetrics.lang && a11yMetrics.imagesWithoutAlt === 0 && a11yMetrics.inaccessibleButtons === 0 && a11yMetrics.inputsWithoutLabel === 0) {
                  recommendations.push({ type: 'success', title: 'Aksesibilitas Sempurna', message: `Website Anda sudah memiliki visibilitas dan aksesibilitas HTML yang sangat baik (lang, aria-label, dan alt text sudah terpenuhi).` });
+            }
+
+            // Mobile Recommendations
+            if (!a11yMetrics.mobile.hasViewportMeta) {
+                recommendations.push({
+                    type: 'error',
+                    title: 'Viewport Meta Tag Hilang',
+                    message: 'Situs ini tidak mendeklarasikan <meta name="viewport">. Googlebot (Mobile-First Indexing) akan menilainya sebagai website jadul yang tidak responsif.'
+                });
+            } else if (!a11yMetrics.mobile.viewportContent.includes('width=device-width')) {
+                recommendations.push({
+                    type: 'warning',
+                    title: 'Viewport Kurang Optimal',
+                    message: 'Meta viewport ada, tetapi kehilangan "width=device-width". Hal ini bisa menyebabkan isu resolusi skala pada layar smartphone.'
+                });
+            } else if (a11yMetrics.mobile.hasHorizontalScroll) {
+                 recommendations.push({
+                    type: 'error',
+                    title: 'Bocor Samping (Horizontal Scroll)',
+                    message: `Layout website meluap melebihi batas layar HP (Lebar Konten: ${a11yMetrics.mobile.scrollWidth}px, Layar HP: ${a11yMetrics.mobile.clientWidth}px). Elemen yang meluap sangat merugikan UX dan SEO mobile.`
+                });
+            } else {
+                recommendations.push({
+                    type: 'success',
+                    title: 'Mobile-Friendly 📱',
+                    message: 'Website sudah menggunakan Viewport Meta yang benar dan bebas dari Horizontal Scroll pada layar smartphone (390px).'
+                });
             }
 
             return {

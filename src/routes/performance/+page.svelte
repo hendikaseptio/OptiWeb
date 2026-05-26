@@ -343,6 +343,45 @@
                             </div>
                         </div>
                         
+                        <!-- Mobile Responsiveness Dashboard -->
+                        <div class="bg-white dark:bg-[#18181b]/80 border border-slate-200 dark:border-white/5 rounded-3xl p-6 lg:p-8 backdrop-blur-xl shadow-xl dark:shadow-2xl relative">
+                            <div class="flex items-center gap-4 border-b border-slate-100 dark:border-white/10 pb-5 mb-6">
+                                <div class="p-2.5 bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400 rounded-xl shadow-sm dark:shadow-inner">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-smartphone"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+                                </div>
+                                <h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-wide">Mobile Responsiveness</h2>
+                            </div>
+
+                            <div class="space-y-4">
+                                <!-- Viewport Meta -->
+                                <div class="flex items-center justify-between p-4 rounded-xl border {form.metrics.a11yMetrics.mobile.hasViewportMeta && form.metrics.a11yMetrics.mobile.viewportContent.includes('width=device-width') ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/20' : 'bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/20'}">
+                                    <span class="text-sm font-semibold text-slate-700 dark:text-slate-300">Viewport Meta Tag</span>
+                                    <span class="text-sm font-bold {form.metrics.a11yMetrics.mobile.hasViewportMeta && form.metrics.a11yMetrics.mobile.viewportContent.includes('width=device-width') ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}">
+                                        {form.metrics.a11yMetrics.mobile.hasViewportMeta ? (form.metrics.a11yMetrics.mobile.viewportContent.includes('width=device-width') ? '✓ Valid' : '⚠ Kurang Ideal') : '✗ Missing'}
+                                    </span>
+                                </div>
+
+                                <!-- Horizontal Scroll -->
+                                <div class="p-4 rounded-xl border {!form.metrics.a11yMetrics.mobile.hasHorizontalScroll ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/20' : 'bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/20'}">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-sm font-semibold text-slate-700 dark:text-slate-300">Horizontal Scroll (Meluap)</span>
+                                        </div>
+                                        <span class="text-sm font-bold {!form.metrics.a11yMetrics.mobile.hasHorizontalScroll ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}">
+                                            {!form.metrics.a11yMetrics.mobile.hasHorizontalScroll ? '✓ Aman' : '✗ Ditemukan (Error)'}
+                                        </span>
+                                    </div>
+                                    {#if form.metrics.a11yMetrics.mobile.hasHorizontalScroll}
+                                        <div class="mt-3">
+                                            <p class="text-[13px] font-medium text-red-600 dark:text-red-400 bg-red-100/50 dark:bg-red-500/10 p-3 rounded-lg border border-red-200/50 dark:border-red-500/20 leading-relaxed">
+                                                Konten meluap melebihi batas layar HP 390px (Lebar terdeteksi: {form.metrics.a11yMetrics.mobile.scrollWidth}px).
+                                            </p>
+                                        </div>
+                                    {/if}
+                                </div>
+                            </div>
+                        </div>
+                        
                         <!-- Heaviest Assets List -->
                         <div class="bg-white dark:bg-[#18181b]/80 border border-slate-200 dark:border-white/5 rounded-3xl p-6 lg:p-8 backdrop-blur-xl shadow-xl dark:shadow-2xl relative">
                             <div class="flex items-center gap-4 border-b border-slate-100 dark:border-white/10 pb-5 mb-5">
