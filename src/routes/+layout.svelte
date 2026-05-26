@@ -1,7 +1,7 @@
 <script lang="ts">
 	import './layout.css';
 	import favicon from '$lib/assets/favicon.svg';
-    import { BarChart3, Search, Sun, Moon } from '@lucide/svelte';
+    import { BarChart3, Search, Sun, Moon, Map } from '@lucide/svelte';
     import { page } from '$app/state';
     import { onMount } from 'svelte';
 
@@ -46,6 +46,10 @@
         <a href="/performance" class="flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 {page.url.pathname === '/performance' ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 shadow-sm border border-emerald-100 dark:border-emerald-500/20' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5'}">
             <BarChart3 size={16} />
             <span class="hidden sm:inline">Performance Insight</span>
+        </a>
+        <a href="/sitemap" class="flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 {page.url.pathname === '/sitemap' ? 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 shadow-sm border border-amber-100 dark:border-amber-500/20' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5'}">
+            <Map size={16} />
+            <span class="hidden sm:inline">Sitemap Generator</span>
         </a>
     </nav>
     

@@ -85,6 +85,61 @@ export const actions = {
             const loadEvent = performanceTiming.loadEventEnd - performanceTiming.navigationStart;
             const domElementsCount = await page.evaluate(() => document.querySelectorAll('*').length);
 
+            // Ambil metrik Accessibility (Visibilitas) beserta detail source codenya
+            const a11yMetrics = await page.evaluate(() => {
+                const lang = document.documentElement.getAttribute('lang');
+                
+                // Gambar tanpa Alt
+                const images = Array.from(document.querySelectorAll('img'));
+                const badImages = images.filter(img => !img.hasAttribute('alt'));
+                
+                // Tombol/Link tanpa label
+                const buttons = Array.from(document.querySelectorAll('button, a'));
+                const badButtons = buttons.filter(btn => {
+                    const text = btn.textContent?.trim();
+                    const ariaLabel = btn.getAttribute('aria-label');
+                    const ariaLabelledBy = btn.getAttribute('aria-labelledby');
+                    return !(text || ariaLabel || ariaLabelledBy);
+                });
+
+                // Input tanpa label
+                const inputs = Array.from(document.querySelectorAll('input:not([type="hidden"]):not([type="submit"]):not([type="button"])'));
+                const badInputs: Element[] = [];
+                inputs.forEach(input => {
+                    const id = input.id;
+                    const hasAria = input.hasAttribute('aria-label') || input.hasAttribute('aria-labelledby');
+                    let hasLabel = false;
+                    if (id) {
+                        hasLabel = !!document.querySelector(`label[for="${id}"]`);
+                    }
+                    if (!hasLabel && !hasAria && !input.closest('label')) {
+                        badInputs.push(input);
+                    }
+                });
+
+                // Fungsi bantu untuk membersihkan HTML panjang
+                const cleanHTML = (el: Element) => {
+                    const clone = el.cloneNode(false) as Element;
+                    if (clone.innerHTML) clone.innerHTML = '...';
+                    return clone.outerHTML;
+                };
+
+                return {
+                    lang: lang || null,
+                    totalImages: images.length,
+                    imagesWithoutAlt: badImages.length,
+                    imagesWithoutAltDetails: badImages.slice(0, 5).map(cleanHTML),
+                    
+                    totalButtonsAndLinks: buttons.length,
+                    inaccessibleButtons: badButtons.length,
+                    inaccessibleButtonsDetails: badButtons.slice(0, 5).map(cleanHTML),
+                    
+                    totalInputs: inputs.length,
+                    inputsWithoutLabel: badInputs.length,
+                    inputsWithoutLabelDetails: badInputs.slice(0, 5).map(cleanHTML)
+                };
+            });
+
             await browser.close();
 
             // Analisis Ukuran & Rekomendasi
@@ -128,6 +183,25 @@ export const actions = {
                 recommendations.push({ type: 'error', title: 'DOM Terlalu Besar', message: `Terdapat ${domElementsCount} elemen HTML. Terlalu banyak elemen memperlambat browser merender halaman.` });
             }
 
+            // Rekomendasi Aksesibilitas (Visibilitas)
+            if (!a11yMetrics.lang) {
+                recommendations.push({ type: 'warning', title: 'Atribut Bahasa (lang) Hilang', message: `Tag <html> tidak memiliki atribut 'lang'. Tambahkan <html lang="id"> untuk membantu Screen Reader dan mesin pencari memahami bahasa website.` });
+            }
+            if (a11yMetrics.imagesWithoutAlt > 0) {
+                recommendations.push({ type: 'error', title: `Gambar Tanpa Alt Text (${a11yMetrics.imagesWithoutAlt}x)`, message: `Ditemukan ${a11yMetrics.imagesWithoutAlt} gambar (<img>) tanpa atribut 'alt'. Alt text sangat krusial untuk SEO (Google Images) dan pengguna tuna netra.` });
+            }
+            if (a11yMetrics.inaccessibleButtons > 0) {
+                recommendations.push({ type: 'warning', title: `Tombol/Tautan Tanpa Label (${a11yMetrics.inaccessibleButtons}x)`, message: `Ada ${a11yMetrics.inaccessibleButtons} tombol atau link (<button> / <a>) yang tidak memiliki teks atau atribut 'aria-label'. Hal ini membingungkan Googlebot dan Screen Reader.` });
+            }
+            if (a11yMetrics.inputsWithoutLabel > 0) {
+                recommendations.push({ type: 'warning', title: `Input Form Tanpa Label (${a11yMetrics.inputsWithoutLabel}x)`, message: `Ditemukan ${a11yMetrics.inputsWithoutLabel} kolom input form yang tidak memiliki elemen <label> atau atribut 'aria-label'. Ini membuat website tidak ramah disabilitas.` });
+            }
+
+            // Jika A11y Sempurna
+            if (a11yMetrics.lang && a11yMetrics.imagesWithoutAlt === 0 && a11yMetrics.inaccessibleButtons === 0 && a11yMetrics.inputsWithoutLabel === 0) {
+                 recommendations.push({ type: 'success', title: 'Aksesibilitas Sempurna', message: `Website Anda sudah memiliki visibilitas dan aksesibilitas HTML yang sangat baik (lang, aria-label, dan alt text sudah terpenuhi).` });
+            }
+
             return {
                 success: true,
                 url,
@@ -144,7 +218,8 @@ export const actions = {
                         image: { count: imgResources.length, size: totalImgSize },
                         total: { count: resources.length, size: totalSize }
                     },
-                    topHeaviest
+                    topHeaviest,
+                    a11yMetrics
                 },
                 recommendations
             };
