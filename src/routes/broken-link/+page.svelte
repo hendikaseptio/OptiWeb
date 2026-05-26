@@ -28,7 +28,7 @@
 </script>
 
 <svelte:head>
-    <title>SvelteSEO - Broken Link Checker</title>
+    <title>OptiWeb - Broken Link Checker</title>
 </svelte:head>
 
 <div class="min-h-screen bg-slate-50 dark:bg-[#09090b] text-slate-900 dark:text-slate-200 font-['Outfit'] relative overflow-hidden selection:bg-pink-500/30 transition-colors duration-500">

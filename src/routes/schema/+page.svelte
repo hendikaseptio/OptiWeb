@@ -28,7 +28,7 @@
 </script>
 
 <svelte:head>
-    <title>SvelteSEO - Schema Markup Extractor</title>
+    <title>OptiWeb - Schema Markup Extractor</title>
 </svelte:head>
 
 <div class="min-h-screen bg-slate-50 dark:bg-[#09090b] text-slate-900 dark:text-slate-200 font-['Outfit'] relative overflow-hidden selection:bg-cyan-500/30 transition-colors duration-500">

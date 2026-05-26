@@ -1,42 +1,55 @@
-# sv
+# 🚀 OptiWeb SaaS Toolkit
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+OptiWeb adalah platform audit website modern dan komprehensif yang dirancang untuk menganalisis metrik SEO, Aksesibilitas, Performa, dan Keamanan dengan antarmuka **Glassmorphism** premium. Dibangun menggunakan performa tinggi dari **SvelteKit** dan kekuatan otomatisasi dari **Puppeteer & Cheerio**.
 
-## Creating a project
+## ✨ Fitur Utama (6 Tools in 1)
 
-If you're seeing this, you've probably already done this step. Congrats!
+1. **🔍 SEO & Open Graph Analyzer**
+   Ekstrak dan evaluasi Meta Tags, struktur Heading, serta tag Open Graph (Facebook/Twitter). Menampilkan visualisasi kartu pratinjau sosial media yang akurat.
 
-```sh
-# create a new project
-npx sv create my-app
-```
+2. **⚡ Performance & Mobile Insight**
+   Menggunakan *Headless Browser (Puppeteer)* untuk mengukur secara persis waktu render (Network Idle), ukuran aset DOM, CSS, dan JS. Dilengkapi dengan Simulator **Mobile-First Indexing** (Viewport 390px) untuk mendeteksi isu *Horizontal Scroll*.
 
-To recreate this project with the same configuration:
+3. **🗺️ Sitemap Generator & Intelligence**
+   Menganalisis file `robots.txt` lalu melakukan *Web Crawling* (Cheerio) untuk mengekstrak seluruh tautan internal web secara otomatis dan menyajikannya menjadi format `sitemap.xml` yang siap didaftarkan ke Google Search Console.
 
-```sh
-# recreate this project
-npx sv@0.15.3 create --template minimal --types ts --add eslint tailwindcss="plugins:forms,typography" --install npm svelteseo
-```
+4. **🛡️ Security Scanner**
+   Sistem intelijen yang memindai kerentanan web dasar. Melakukan deteksi keberadaan **HTTP Security Headers** (HSTS, CSP, X-Frame-Options) dan **Serangan CSRF** (Cross-Site Request Forgery) pada tag `<form>`.
 
-## Developing
+5. **🔗 404 Broken Link Checker**
+   Mencegah hancurnya UX dan reputasi SEO dengan memindai puluhan tautan di website secara konkuren (Concurrent PING) untuk mendeteksi link mati (*HTTP 404 / 500*).
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+6. **🧠 Schema Markup Validator**
+   Membongkar struktur JSON-LD (`application/ld+json`) pada website Anda untuk memastikan data siap dibaca oleh mesin pencari sebagai *Rich Snippets* (Rating, Resep, Artikel, Produk).
 
-```sh
-npm run dev
+## 🛠️ Tech Stack
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
+- **Framework**: SvelteKit (Svelte 5)
+- **Styling**: Tailwind CSS v4
+- **Icons**: Lucide Svelte
+- **Scraping & Automation**: Puppeteer & Cheerio
 
-## Building
+## 🚀 Cara Menjalankan (Development)
 
-To create a production version of your app:
+1. Pastikan Anda telah menginstal Node.js (versi 18+ direkomendasikan).
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Jalankan server development SvelteKit:
+   ```bash
+   npm run dev
+   ```
+4. Buka `http://localhost:5173` di browser Anda.
 
-```sh
+## 📦 Build untuk Production
+
+Untuk menyebarkan aplikasi ke produksi, jalankan perintah build:
+
+```bash
 npm run build
 ```
+Lalu jalankan server produksi Anda (bisa menggunakan *Node adapter* atau platform seperti Vercel/Netlify).
 
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+---
+*Dibangun dengan ❤️ oleh Hendika.*

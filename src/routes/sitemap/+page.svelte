@@ -37,7 +37,7 @@
 </script>
 
 <svelte:head>
-    <title>SvelteSEO - Sitemap & Crawler Tool</title>
+    <title>OptiWeb - Sitemap & Crawler Tool</title>
 </svelte:head>
 
 <div class="min-h-screen bg-slate-50 dark:bg-[#09090b] text-slate-900 dark:text-slate-200 font-['Outfit'] relative overflow-hidden selection:bg-amber-500/30 transition-colors duration-500">
