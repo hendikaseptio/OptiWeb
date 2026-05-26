@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { page } from '$app/state';
     import { enhance } from '$app/forms';
     import { beforeNavigate, goto } from '$app/navigation';
     import type { ActionData } from './$types';
@@ -72,6 +73,7 @@
                     <div class="pl-6 text-slate-400">
                         <Search size={24} />
                     </div>
+                    <input type="hidden" name="csrf" value={page.data.csrfToken} />
                     <input 
                         type="url" 
                         name="url" 
