@@ -47,7 +47,7 @@
         showNavWarning = false;
         pendingNav.bypass = true;
         if (pendingNav.url) {
-            goto(pendingNav.url.href);
+            goto(pendingNav.url.href).then(() => {}).catch(console.error);
         }
     }
 </script>
@@ -207,7 +207,7 @@
                         </div>
                         
                         <div class="space-y-5">
-                            {#each form.recommendations as rec}
+                            {#each form.recommendations as rec (rec.title)}
                                 <div class="p-6 rounded-2xl border backdrop-blur-md transition-all duration-300 hover:shadow-xl
                                     {rec.type === 'error' ? 'bg-red-50 dark:bg-red-500/5 border-red-200 dark:border-red-500/20 hover:border-red-300 dark:hover:border-red-500/40' : 
                                         rec.type === 'warning' ? 'bg-amber-50 dark:bg-amber-500/5 border-amber-200 dark:border-amber-500/20 hover:border-amber-300 dark:hover:border-amber-500/40' : 
@@ -257,7 +257,7 @@
                                     Pastikan setiap tag <code class="bg-slate-100 dark:bg-white/10 px-1 rounded">&lt;form method="POST"&gt;</code> memiliki tag input tersembunyi untuk CSRF token.
                                 </p>
                                 <div class="space-y-3">
-                                    {#each form.csrf.csrfMissingFormsHtml as htmlSnippet}
+                                    {#each form.csrf.csrfMissingFormsHtml as htmlSnippet, i (i)}
                                         <div class="bg-slate-50 dark:bg-black/40 p-3 rounded-xl border border-red-200/50 dark:border-red-500/20 overflow-x-auto custom-scrollbar">
                                             <code class="text-xs text-red-700 dark:text-red-300 whitespace-nowrap font-mono">{htmlSnippet}</code>
                                         </div>
@@ -310,7 +310,7 @@
                                     <div class="mb-6">
                                         <h4 class="text-sm font-bold text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-2">Pelanggaran CSP</h4>
                                         <div class="space-y-2">
-                                            {#each form.puppeteerAnalysis.cspViolations as violation}
+                                            {#each form.puppeteerAnalysis.cspViolations as violation, i (i)}
                                                 <div class="bg-red-50 dark:bg-red-500/10 p-3 rounded-xl border border-red-200/50 dark:border-red-500/20 overflow-x-auto custom-scrollbar">
                                                     <code class="text-[12px] leading-relaxed text-red-700 dark:text-red-300 whitespace-nowrap font-mono">{violation}</code>
                                                 </div>
@@ -323,7 +323,7 @@
                                     <div>
                                         <h4 class="text-sm font-bold text-slate-700 dark:text-slate-300 mb-3">Error CORS</h4>
                                         <div class="space-y-2">
-                                            {#each form.puppeteerAnalysis.corsErrors as error}
+                                            {#each form.puppeteerAnalysis.corsErrors as error, i (i)}
                                                 <div class="bg-amber-50 dark:bg-amber-500/10 p-3 rounded-xl border border-amber-200/50 dark:border-amber-500/20 overflow-x-auto custom-scrollbar">
                                                     <code class="text-[12px] leading-relaxed text-amber-700 dark:text-amber-300 whitespace-nowrap font-mono">{error}</code>
                                                 </div>
@@ -349,7 +349,7 @@
 
                                 <!-- Tabs -->
                                 <div class="flex items-center gap-2 mb-4 bg-slate-100 dark:bg-black/20 p-1.5 rounded-xl border border-slate-200 dark:border-white/5 overflow-x-auto custom-scrollbar">
-                                    {#each cspTabs as tab}
+                                    {#each cspTabs as tab (tab)}
                                         <button 
                                             onclick={() => activeCspTab = tab}
                                             class="flex-1 min-w-[80px] px-3 py-2 text-xs font-bold rounded-lg transition-all capitalize
@@ -412,17 +412,6 @@
 {/if}
 
 <style>
-    .animate-gradient {
-        background-size: 200% auto;
-        animation: gradient 5s ease infinite;
-    }
-
-    @keyframes gradient {
-        0% { background-position: 0% 50%; }
-        50% { background-position: 100% 50%; }
-        100% { background-position: 0% 50%; }
-    }
-
     .animate-slide-up {
         animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
@@ -443,7 +432,7 @@
         background: rgba(148, 163, 184, 0.3);
         border-radius: 10px;
     }
-    .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+    :global(.dark) .custom-scrollbar::-webkit-scrollbar-thumb {
         background: rgba(255, 255, 255, 0.1);
     }
 </style>
