@@ -3,13 +3,37 @@
     import { enhance } from '$app/forms';
     import { beforeNavigate, goto } from '$app/navigation';
     import type { ActionData } from './$types';
-    import { ShieldCheck, Loader2, AlertTriangle, CheckCircle, XCircle, ShieldAlert, Shield, Lock, Unlock, FileCode2, Info } from '@lucide/svelte';
+    import { ShieldCheck, Loader2, AlertTriangle, CheckCircle, XCircle, ShieldAlert, Shield, Lock, Unlock, FileCode2, Info, Copy, Check } from '@lucide/svelte';
 
     let { form }: { form: ActionData } = $props();
     let loading = $state(false);
 
     let showNavWarning = $state(false);
     let pendingNav = $state<{ url: URL | null, bypass: boolean }>({ url: null, bypass: false });
+
+    // CSP Generator State
+    const cspTabs = ['html', 'htaccess', 'apache', 'nginx'] as const;
+    type CspTab = typeof cspTabs[number];
+    let activeCspTab = $state<CspTab>('html');
+    let copiedText = $state<string | null>(null);
+
+    let cspString = $derived(`default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self'${form?.puppeteerAnalysis?.blockedDomains?.length ? ' ' + form.puppeteerAnalysis.blockedDomains.join(' ') : ''};`);
+    let cspGenerators = $derived<Record<CspTab, string>>({
+        html: `<meta http-equiv="Content-Security-Policy" content="${cspString}">`,
+        htaccess: `<IfModule mod_headers.c>\n    Header set Content-Security-Policy "${cspString}"\n</IfModule>`,
+        apache: `Header always set Content-Security-Policy "${cspString}"`,
+        nginx: `add_header Content-Security-Policy "${cspString}" always;`
+    });
+
+    async function copyToClipboard(text: string, type: string) {
+        try {
+            await navigator.clipboard.writeText(text);
+            copiedText = type;
+            setTimeout(() => { copiedText = null; }, 2000);
+        } catch (err) {
+            console.error('Failed to copy', err);
+        }
+    }
 
     beforeNavigate(({ to, cancel }) => {
         if (form?.success && !pendingNav.bypass && to?.url) {
@@ -273,6 +297,90 @@
                                 </li>
                             </ul>
                         </div>
+
+                        <!-- Puppeteer Analysis Detail -->
+                        {#if form.puppeteerAnalysis && (form.puppeteerAnalysis.cspViolations.length > 0 || form.puppeteerAnalysis.corsErrors.length > 0)}
+                            <div class="bg-white dark:bg-[#18181b]/80 border border-slate-200 dark:border-white/5 rounded-3xl p-6 lg:p-8 backdrop-blur-xl shadow-xl dark:shadow-2xl">
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-3">
+                                    <div class="p-2 bg-red-100 dark:bg-red-500/20 text-red-600 dark:text-red-400 rounded-xl shadow-sm dark:shadow-inner"><ShieldAlert size={20} /></div>
+                                    Simulasi Browser (Puppeteer)
+                                </h3>
+                                
+                                {#if form.puppeteerAnalysis.cspViolations.length > 0}
+                                    <div class="mb-6">
+                                        <h4 class="text-sm font-bold text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-2">Pelanggaran CSP</h4>
+                                        <div class="space-y-2">
+                                            {#each form.puppeteerAnalysis.cspViolations as violation}
+                                                <div class="bg-red-50 dark:bg-red-500/10 p-3 rounded-xl border border-red-200/50 dark:border-red-500/20 overflow-x-auto custom-scrollbar">
+                                                    <code class="text-[12px] leading-relaxed text-red-700 dark:text-red-300 whitespace-nowrap font-mono">{violation}</code>
+                                                </div>
+                                            {/each}
+                                        </div>
+                                    </div>
+                                {/if}
+
+                                {#if form.puppeteerAnalysis.corsErrors.length > 0}
+                                    <div>
+                                        <h4 class="text-sm font-bold text-slate-700 dark:text-slate-300 mb-3">Error CORS</h4>
+                                        <div class="space-y-2">
+                                            {#each form.puppeteerAnalysis.corsErrors as error}
+                                                <div class="bg-amber-50 dark:bg-amber-500/10 p-3 rounded-xl border border-amber-200/50 dark:border-amber-500/20 overflow-x-auto custom-scrollbar">
+                                                    <code class="text-[12px] leading-relaxed text-amber-700 dark:text-amber-300 whitespace-nowrap font-mono">{error}</code>
+                                                </div>
+                                            {/each}
+                                        </div>
+                                    </div>
+                                {/if}
+                            </div>
+                        {/if}
+
+                        <!-- CSP Generator -->
+                        {#if form.securityHeaders && !form.securityHeaders.csp}
+                            <div class="bg-white dark:bg-[#18181b]/80 border border-slate-200 dark:border-white/5 rounded-3xl p-6 lg:p-8 backdrop-blur-xl shadow-xl dark:shadow-2xl">
+                                <div class="flex items-center justify-between mb-6">
+                                    <div>
+                                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">CSP Generator</h3>
+                                        <p class="text-[13px] text-slate-500 dark:text-slate-400 mt-1">Salin kode ini untuk menerapkan Content-Security-Policy.</p>
+                                    </div>
+                                    <div class="p-2 bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 rounded-xl shadow-sm dark:shadow-inner">
+                                        <FileCode2 size={20} />
+                                    </div>
+                                </div>
+
+                                <!-- Tabs -->
+                                <div class="flex items-center gap-2 mb-4 bg-slate-100 dark:bg-black/20 p-1.5 rounded-xl border border-slate-200 dark:border-white/5 overflow-x-auto custom-scrollbar">
+                                    {#each cspTabs as tab}
+                                        <button 
+                                            onclick={() => activeCspTab = tab}
+                                            class="flex-1 min-w-[80px] px-3 py-2 text-xs font-bold rounded-lg transition-all capitalize
+                                                {activeCspTab === tab 
+                                                    ? 'bg-white dark:bg-[#18181b] text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-white/10' 
+                                                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-white/5'}"
+                                        >
+                                            {tab === 'htaccess' ? '.htaccess' : tab}
+                                        </button>
+                                    {/each}
+                                </div>
+
+                                <!-- Code Block -->
+                                <div class="relative group">
+                                    <div class="bg-slate-50 dark:bg-black/40 p-4 rounded-xl border border-slate-200 dark:border-white/10 overflow-x-auto custom-scrollbar">
+                                        <code class="text-xs text-slate-800 dark:text-slate-300 font-mono whitespace-pre block">{cspGenerators[activeCspTab]}</code>
+                                    </div>
+                                    <button 
+                                        onclick={() => copyToClipboard(cspGenerators[activeCspTab], activeCspTab)}
+                                        class="absolute top-3 right-3 p-2 bg-white/90 dark:bg-[#18181b]/90 backdrop-blur border border-slate-200 dark:border-white/10 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white shadow-sm transition-all opacity-0 group-hover:opacity-100 hover:scale-105 active:scale-95"
+                                        title="Copy to clipboard"
+                                    >
+                                        {#if copiedText === activeCspTab}
+                                            <Check size={16} class="text-emerald-500" />
+                                        {:else}
+                                            <Copy size={16} />
+                                        {/if}
+                                    </button>
+                                </div>
+                            </div>
+                        {/if}
                     </div>
                 </div>
 

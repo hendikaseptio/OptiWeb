@@ -1,9 +1,16 @@
 {
-	"name": "svelteseo",
+	"name": "optiweb",
 	"private": true,
 	"version": "0.0.1",
 	"type": "module",
+	"main": "electron/main.cjs",
+	"author": "Hendika <hello@optiweb.app>",
+	"description": "OptiWeb SaaS Toolkit",
+	"license": "MIT",
+	"homepage": "https://optiweb.app",
 	"scripts": {
+		"desktop:dev": "npm run build && electron .",
+		"desktop:build:linux": "npm run build && electron-builder --linux",
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
@@ -17,12 +24,17 @@
 		"@eslint/js": "^10.0.1",
 		"@lucide/svelte": "^1.16.0",
 		"@sveltejs/adapter-auto": "^7.0.1",
+		"@sveltejs/adapter-node": "^5.5.4",
+		"@sveltejs/adapter-static": "^3.0.10",
 		"@sveltejs/kit": "^2.57.0",
 		"@sveltejs/vite-plugin-svelte": "^7.0.0",
 		"@tailwindcss/forms": "^0.5.11",
 		"@tailwindcss/typography": "^0.5.19",
 		"@tailwindcss/vite": "^4.2.2",
 		"@types/node": "^24",
+		"cross-env": "^10.1.0",
+		"electron": "^42.2.0",
+		"electron-builder": "^26.8.1",
 		"eslint": "^10.2.0",
 		"eslint-plugin-svelte": "^3.17.0",
 		"globals": "^17.4.0",
@@ -35,6 +47,29 @@
 	},
 	"dependencies": {
 		"cheerio": "^1.2.0",
-		"puppeteer": "^25.0.4"
+		"puppeteer": "^25.1.0"
+	},
+	"build": {
+		"appId": "com.hendika.optiweb",
+		"productName": "OptiWeb",
+		"icon": "electron/icon.png",
+		"directories": {
+			"output": "dist-desktop"
+		},
+		"linux": {
+			"target": [
+				"deb"
+			],
+			"category": "Development",
+			"maintainer": "Hendika <hello@optiweb.app>",
+			"vendor": "Hendika",
+			"synopsis": "All-in-one SEO and Security Dashboard",
+			"description": "OptiWeb is a comprehensive platform for website auditing, offering SEO analysis, Performance checking, Sitemap generation, Security scanning, Broken link detection, and Schema extraction."
+		},
+		"files": [
+			"build/**/*",
+			"electron/**/*",
+			"package.json"
+		]
 	}
 }

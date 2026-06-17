@@ -1,5 +1,6 @@
 import type { Actions } from './$types';
 import * as cheerio from 'cheerio';
+import puppeteer from 'puppeteer';
 
 export const actions = {
     default: async ({ request }) => {
@@ -69,6 +70,75 @@ export const actions = {
             });
 
             const recommendations = [];
+
+            // --- Puppeteer Analysis ---
+            let browser;
+            const cspViolations: string[] = [];
+            const corsErrors: string[] = [];
+            let blockedDomains: string[] = [];
+
+            try {
+                browser = await puppeteer.launch({
+                    headless: true,
+                    args: ['--no-sandbox', '--disable-setuid-sandbox']
+                });
+                const page = await browser.newPage();
+
+                page.on('console', (msg) => {
+                    if (msg.type() === 'error') {
+                        const text = msg.text();
+                        if (text.includes('Content Security Policy') || text.includes('CSP') || text.includes('Refused to')) {
+                            cspViolations.push(text);
+                            // Coba ekstrak domain yang terblokir
+                            const match = text.match(/to connect to '([^']+)'/);
+                            if (match && match[1]) {
+                                try {
+                                    const parsedUrl = new URL(match[1]);
+                                    blockedDomains.push(parsedUrl.origin);
+                                } catch(e) {}
+                            }
+                        } else if (text.includes('CORS') || text.includes('Access-Control-Allow-Origin')) {
+                            corsErrors.push(text);
+                        }
+                    }
+                });
+
+                page.on('pageerror', (err) => {
+                    const text = err.message;
+                    if (text.includes('Content Security Policy') || text.includes('CSP') || text.includes('Refused to')) {
+                        cspViolations.push(text);
+                    } else if (text.includes('CORS')) {
+                        corsErrors.push(text);
+                    }
+                });
+
+                // Menunggu halaman dimuat dengan networkidle2
+                await page.goto(url, { waitUntil: 'networkidle2', timeout: 15000 });
+            } catch (err: any) {
+                console.error("Puppeteer error:", err);
+            } finally {
+                if (browser) await browser.close();
+            }
+
+            // Bersihkan duplikat domain
+            blockedDomains = [...new Set(blockedDomains)];
+
+            if (cspViolations.length > 0) {
+                recommendations.push({
+                    type: 'error',
+                    title: `Pelanggaran CSP Terdeteksi (${cspViolations.length})`,
+                    message: 'Simulasi browser mendeteksi adanya resource atau koneksi yang diblokir oleh CSP. ' + (blockedDomains.length > 0 ? `Domain terblokir: ${blockedDomains.join(', ')}` : 'Cek panel Simulasi Browser untuk detail.')
+                });
+            }
+
+            if (corsErrors.length > 0) {
+                recommendations.push({
+                    type: 'error',
+                    title: `Error CORS Terdeteksi (${corsErrors.length})`,
+                    message: 'Simulasi browser mendeteksi adanya koneksi yang diblokir oleh CORS policy. Pastikan server API mengizinkan domain Anda.'
+                });
+            }
+            // --- End Puppeteer ---
 
             // Evaluasi HTTPS
             if (!isHttps && !url.includes('localhost') && !url.includes('127.0.0.1')) {
@@ -141,7 +211,12 @@ export const actions = {
                     formsWithoutCsrf,
                     csrfMissingFormsHtml: csrfMissingFormsHtml.slice(0, 3)
                 },
-                recommendations
+                recommendations,
+                puppeteerAnalysis: {
+                    cspViolations: [...new Set(cspViolations)],
+                    corsErrors: [...new Set(corsErrors)],
+                    blockedDomains
+                }
             };
 
         } catch (e: any) {
